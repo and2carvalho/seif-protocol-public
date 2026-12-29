@@ -1,0 +1,20 @@
+# SEIF governance is external to this code repository. Local governance state
+# belongs in an external workspace so the repository publishes code/spec content
+# without embedding a SEIF Workspace.
+.seif/
+
+# Workspace-local governance pointer and identity files
+SEIF.md
+AGENTS.md
+BOOT.md
+SESSION_PROTOCOL.md
+PROJECT_PROTOCOL.md
+workspace.seif.json
+
+# OS
+.DS_Store
+
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/

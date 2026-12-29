@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schema/experiments/member-control/seif.member-control.v1.schema.json",
+  "title": "SEIF Member Control v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "control_id",
+    "composition_ref",
+    "member_ref",
+    "state",
+    "valid_until",
+    "reason",
+    "operation_ref"
+  ],
+  "properties": {
+    "schema": {
+      "const": "seif.member-control.v1"
+    },
+    "control_id": {
+      "$ref": "#/$defs/text"
+    },
+    "composition_ref": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/objectRef"
+        },
+        {
+          "required": [
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "kind": {
+              "const": "composition"
+            }
+          }
+        }
+      ]
+    },
+    "member_ref": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/objectRef"
+        },
+        {
+          "required": [
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "kind": {
+              "const": "composition-member"
+            }
+          }
+        }
+      ]
+    },
+    "state": {
+      "enum": [
+        "active",
+        "paused",
+        "throttled"
+      ]
+    },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "reason": {
+      "$ref": "#/$defs/text"
+    },
+    "operation_ref": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/objectRef"
+        },
+        {
+          "required": [
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "kind": {
+              "const": "operation"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/text"
+        },
+        "id": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "objectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "kind",
+        "id",
+        "scope"
+      ],
+      "properties": {
+        "schema": {
+          "const": "seif.object-ref.v1"
+        },
+        "kind": {
+          "$ref": "#/$defs/text"
+        },
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "version": {
+          "$ref": "#/$defs/text"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    }
+  }
+}

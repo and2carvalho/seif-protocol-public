@@ -1,0 +1,1126 @@
+[
+  {
+    "id": "PRO-001",
+    "case": "current status observation with reindexed memory, noop context, and unobserved chunk",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "reindexed",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "detail_code": "NO_DRIFT"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-002",
+    "case": "engine connection refused skips chunk leg while channel remains fresh",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "detail_code": "NO_DRIFT"
+        },
+        "context": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "detail_code": "NO_DRIFT"
+        },
+        "chunk": {
+          "outcome": "skipped",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "ENGINE_UNREACHABLE"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-003",
+    "case": "embedder error reports closed non-secret code",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "error",
+          "observed_at": "2026-12-14T12:04:55Z",
+          "age_seconds": 5,
+          "model": "embed-v2",
+          "embedding_digest": null,
+          "detail_code": "EMBEDDER_ERROR"
+        },
+        "context": {
+          "outcome": "deferred",
+          "observed_at": "2026-12-14T12:04:55Z",
+          "age_seconds": 5,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "DEFERRED_BY_LEASE"
+        },
+        "chunk": {
+          "outcome": "dry_run",
+          "observed_at": "2026-12-14T12:04:55Z",
+          "age_seconds": 5,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "DRY_RUN"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-004",
+    "case": "daemon unreachable keeps channel unknown",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "DAEMON_NOT_REACHABLE"
+      }
+    }
+  },
+  {
+    "id": "PRO-005",
+    "case": "denied signal omits reindex_outcomes and keeps effective unknown",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": false,
+      "enabled": false,
+      "reason": "NOT_ALLOWED",
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "NOT_ALLOWED"
+      }
+    }
+  },
+  {
+    "id": "PRO-006",
+    "case": "denied signal carrying reindex_outcomes is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": false,
+      "enabled": false,
+      "reason": "NOT_ALLOWED",
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "NOT_ALLOWED"
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-007",
+    "case": "free-form exception URL or secret detail_code is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "error",
+          "observed_at": "2026-12-14T12:04:55Z",
+          "age_seconds": 5,
+          "model": "embed-v2",
+          "embedding_digest": null,
+          "detail_code": "http://127.0.0.1:11434 bearer=secret"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-008",
+    "case": "daemon unreachable claiming fresh channel state is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": "DAEMON_NOT_REACHABLE"
+      }
+    }
+  },
+  {
+    "id": "PRO-009",
+    "case": "extra property is rejected as schema-invalid",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      },
+      "extra": true
+    }
+  },
+  {
+    "id": "PRO-010",
+    "case": "unobserved leg with non-null age is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": 0,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-011",
+    "case": "stale status channel retains timing fields and leg outcomes independently",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "stale",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:00:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:05:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "reindexed",
+          "observed_at": "2026-12-14T11:59:50Z",
+          "age_seconds": 370,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-012",
+    "case": "daemon unreachable keeps channel unknown even when carrying cached leg records",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "DAEMON_NOT_REACHABLE"
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T11:55:00Z",
+          "age_seconds": 600,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "detail_code": "NO_DRIFT"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-013",
+    "case": "allowed but paused capability stays unknown without reindex_outcomes",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": false,
+      "reason": "CAPABILITY_PAUSED",
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "CAPABILITY_PAUSED"
+      }
+    }
+  },
+  {
+    "id": "PRO-014",
+    "case": "skipped legs cover NO_CREDENTIALS, NO_WORKSPACE_ID, and EMBEDDER_UNAVAILABLE",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "skipped",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_CREDENTIALS"
+        },
+        "context": {
+          "outcome": "skipped",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_WORKSPACE_ID"
+        },
+        "chunk": {
+          "outcome": "skipped",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "EMBEDDER_UNAVAILABLE"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-015",
+    "case": "noop leg cannot claim REINDEXED detail_code",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": null,
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-016",
+    "case": "fresh status channel with null timing fields is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-017",
+    "case": "unknown status channel with null reason is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": null
+      }
+    }
+  },
+  {
+    "id": "PRO-018",
+    "case": "fresh allowed and enabled item without reindex_outcomes is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      }
+    }
+  },
+  {
+    "id": "PRO-019",
+    "case": "unobserved leg claiming NO_DRIFT is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_DRIFT"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-020",
+    "case": "denied signal claiming enabled true is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": false,
+      "enabled": true,
+      "reason": "NOT_ALLOWED",
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "NOT_ALLOWED"
+      }
+    }
+  },
+  {
+    "id": "PRO-021",
+    "case": "enabled fresh item with non-null top-level reason is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": "DAEMON_NOT_REACHABLE",
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-022",
+    "case": "URL or secret-like string in leg model is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "reindexed",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "http://127.0.0.1:11434 bearer=secret",
+          "embedding_digest": null,
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-023",
+    "case": "unlisted effective.source is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "http://127.0.0.1:11434",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-024",
+    "case": "allowed false with CAPABILITY_ABSENT keeps effective NOT_ALLOWED and unknown",
+    "schema_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": false,
+      "enabled": false,
+      "reason": "CAPABILITY_ABSENT",
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "NOT_ALLOWED"
+      }
+    }
+  },
+  {
+    "id": "PRO-025",
+    "case": "allowed true with NOT_ALLOWED reason is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": false,
+      "reason": "NOT_ALLOWED",
+      "effective": {
+        "state": "unknown",
+        "source": null,
+        "observed_at": null,
+        "validity_from": null,
+        "valid_until": null,
+        "reason": "NOT_ALLOWED"
+      }
+    }
+  },
+  {
+    "id": "PRO-026",
+    "case": "unknown state carrying fabricated source or observed_at is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "unknown",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": null,
+        "reason": "DAEMON_NOT_REACHABLE"
+      }
+    }
+  },
+  {
+    "id": "PRO-027",
+    "case": "dot-segment traversal or single-slash URI in model is rejected",
+    "schema_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:10:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "reindexed",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "a/../../etc/passwd",
+          "embedding_digest": null,
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-028",
+    "case": "fresh with valid_until equal to observed_at is schema-shaped but violates the strict window rule",
+    "schema_valid": true,
+    "window_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:05:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "reindexed",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "detail_code": "NO_DRIFT"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-029",
+    "case": "fresh with valid_until earlier than observed_at is schema-shaped but violates the strict window rule",
+    "schema_valid": true,
+    "window_valid": false,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:00:00Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "reindexed",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "detail_code": "NO_DRIFT"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  },
+  {
+    "id": "PRO-030",
+    "case": "fresh with valid_until strictly after observed_at satisfies the window rule",
+    "schema_valid": true,
+    "window_valid": true,
+    "document": {
+      "id": "reindex-status",
+      "signal": "vigilant_reindex_status",
+      "allowed": true,
+      "enabled": true,
+      "reason": null,
+      "effective": {
+        "state": "fresh",
+        "source": "daemon-process",
+        "observed_at": "2026-12-14T12:05:00Z",
+        "validity_from": "reader",
+        "valid_until": "2026-12-14T12:05:00.001Z",
+        "reason": null
+      },
+      "reindex_outcomes": {
+        "memory": {
+          "outcome": "reindexed",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "detail_code": "REINDEXED"
+        },
+        "context": {
+          "outcome": "noop",
+          "observed_at": "2026-12-14T12:04:50Z",
+          "age_seconds": 10,
+          "model": "embed-v2",
+          "embedding_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "detail_code": "NO_DRIFT"
+        },
+        "chunk": {
+          "outcome": null,
+          "observed_at": null,
+          "age_seconds": null,
+          "model": null,
+          "embedding_digest": null,
+          "detail_code": "NO_OBSERVATION"
+        }
+      }
+    }
+  }
+]

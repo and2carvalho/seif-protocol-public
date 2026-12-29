@@ -1,0 +1,115 @@
+{
+  "suite": "source-type-observation-v1",
+  "status": "synthetic-fixtures-only",
+  "contract_slice": "spec/core/contracts/source-type-observation.v1.md",
+  "vectors": [
+    {
+      "id": "digest-match-trust-unknown",
+      "kind": "positive-boundary",
+      "fixture": true,
+      "project_scope": { "kind": "project", "id": "fixture-alpha" },
+      "source_type_ref": {
+        "schema": "seif.object-ref.v1",
+        "kind": "source-type",
+        "id": "compiler",
+        "scope": { "kind": "project", "id": "fixture-alpha" },
+        "version": "fixture-1",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "descriptor_digest_check": "MATCH_FIXTURE_ASSERTION",
+      "origin_status": "UNKNOWN",
+      "registry_trust_status": "UNKNOWN",
+      "availability_status": "UNKNOWN",
+      "declaration_status": "DECLARED",
+      "installation_status": "UNKNOWN",
+      "effective_binding_status": "UNKNOWN",
+      "expected_distinction": "metadata_match_does_not_establish_origin_trust_availability_installation_or_binding"
+    },
+    {
+      "id": "untrusted-reported-origin",
+      "kind": "negative-boundary",
+      "fixture": true,
+      "descriptor_digest_check": "MATCH_FIXTURE_ASSERTION",
+      "origin_status": "UNTRUSTED",
+      "registry_trust_status": "UNKNOWN",
+      "availability_status": "UNKNOWN",
+      "installation_status": "UNKNOWN",
+      "effective_binding_status": "UNKNOWN",
+      "expected_distinction": "digest_match_does_not_promote_untrusted_origin"
+    },
+    {
+      "id": "unknown-registry",
+      "kind": "negative-boundary",
+      "fixture": true,
+      "origin_status": "UNKNOWN",
+      "registry_trust_status": "UNKNOWN",
+      "availability_status": "UNKNOWN",
+      "expected_distinction": "registry_identity_or_presence_does_not_establish_trust_or_availability"
+    },
+    {
+      "id": "metadata-match-registry-unavailable",
+      "kind": "negative-boundary",
+      "fixture": true,
+      "source_type_ref": {
+        "schema": "seif.object-ref.v1",
+        "kind": "source-type",
+        "id": "compiler",
+        "scope": { "kind": "project", "id": "fixture-alpha" },
+        "version": "fixture-1",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "descriptor_digest_check": "MATCH_FIXTURE_ASSERTION",
+      "metadata_status": "MATCH_FIXTURE_ASSERTION",
+      "origin_status": "UNKNOWN",
+      "registry_presence_status": "UNAVAILABLE",
+      "registry_trust_status": "UNKNOWN",
+      "availability_status": "UNKNOWN",
+      "installation_status": "UNKNOWN",
+      "effective_binding_status": "UNKNOWN",
+      "expected_distinction": "syntactically_present_digest_and_metadata_match_do_not_establish_registry_trust_or_cryptographic_provenance_when_registry_is_unavailable"
+    },
+    {
+      "id": "missing-required-digest",
+      "kind": "negative-shape",
+      "fixture": true,
+      "descriptor_digest_check": "MISSING",
+      "expected_distinction": "descriptor_requiring_digest_is_invalid_when_digest_is_missing"
+    },
+    {
+      "id": "malformed-digest",
+      "kind": "negative-shape",
+      "fixture": true,
+      "descriptor_digest": "sha256:ABC123",
+      "descriptor_digest_check": "MALFORMED",
+      "expected_distinction": "digest_must_follow_the_contract_format_and_be_recomputed"
+    },
+    {
+      "id": "ambiguous-unqualified-reference",
+      "kind": "negative-reference",
+      "fixture": true,
+      "source_type_ref": { "id": "compiler" },
+      "descriptor_digest_check": "UNKNOWN",
+      "expected_distinction": "bare_id_does_not_identify_a_source_type_without_scope_kind_and_kind"
+    },
+    {
+      "id": "same-local-id-disjoint-project-scopes",
+      "kind": "scope-separation",
+      "fixture": true,
+      "references": [
+        {
+          "schema": "seif.object-ref.v1",
+          "kind": "source-type",
+          "id": "compiler",
+          "scope": { "kind": "project", "id": "fixture-alpha" }
+        },
+        {
+          "schema": "seif.object-ref.v1",
+          "kind": "source-type",
+          "id": "compiler",
+          "scope": { "kind": "project", "id": "fixture-beta" }
+        }
+      ],
+      "expected_distinction": "equal_local_ids_in_disjoint_project_scopes_are_distinct_references"
+    }
+  ]
+}

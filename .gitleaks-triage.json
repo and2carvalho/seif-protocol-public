@@ -1,0 +1,11 @@
+{
+  "schema": "c20.gitleaks-triage.v1",
+  "findings": [
+    {
+      "fingerprint": "tests/test_perception_reindex_outcomes.py:stripe-access-token:270",
+      "path": "tests/test_perception_reindex_outcomes.py",
+      "rule": "stripe-access-token",
+      "reason": "Synthetic public test fixture triaged by singularity in c20 REQ-17"
+    }
+  ]
+}

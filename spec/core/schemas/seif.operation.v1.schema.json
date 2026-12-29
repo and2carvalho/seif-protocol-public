@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/schemas/seif.operation.v1.schema.json",
+  "title": "SEIF Operation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "operation_id", "authority_contract", "request", "decision", "effect", "receipt"],
+  "properties": {
+    "schema": { "const": "seif.operation.v1" },
+    "operation_id": { "$ref": "#/$defs/nonEmptyText" },
+    "authority_contract": { "$ref": "#/$defs/contractId" },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "caller", "target", "capability", "expected_effect", "requested_at"],
+      "properties": {
+        "request_id": { "$ref": "#/$defs/nonEmptyText" },
+        "caller": { "$ref": "https://seif.dev/schemas/seif.object-ref.v1.schema.json#/$defs/objectRef" },
+        "target": { "$ref": "https://seif.dev/schemas/seif.object-ref.v1.schema.json#/$defs/objectRef" },
+        "capability": { "$ref": "#/$defs/nonEmptyText" },
+        "expected_effect": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "reversibility"],
+          "properties": {
+            "kind": { "$ref": "#/$defs/nonEmptyText" },
+            "reversibility": { "enum": ["reversible", "irreversible", "unknown"] }
+          }
+        },
+        "requested_at": { "$ref": "#/$defs/utcTimestamp" }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "outcome", "decision_id", "decided_at", "reason"],
+      "properties": {
+        "request_id": { "$ref": "#/$defs/nonEmptyText" },
+        "outcome": { "enum": ["pending", "allowed", "denied"] },
+        "decision_id": { "oneOf": [{ "$ref": "#/$defs/nonEmptyText" }, { "type": "null" }] },
+        "decided_at": { "oneOf": [{ "$ref": "#/$defs/utcTimestamp" }, { "type": "null" }] },
+        "reason": { "oneOf": [{ "$ref": "#/$defs/nonEmptyText" }, { "type": "null" }] }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_id", "state", "effect_id", "observed_at", "result_digest"],
+      "properties": {
+        "decision_id": { "oneOf": [{ "$ref": "#/$defs/nonEmptyText" }, { "type": "null" }] },
+        "state": { "enum": ["not-started", "applied", "not-applied", "unknown"] },
+        "effect_id": { "oneOf": [{ "$ref": "#/$defs/nonEmptyText" }, { "type": "null" }] },
+        "observed_at": { "oneOf": [{ "$ref": "#/$defs/utcTimestamp" }, { "type": "null" }] },
+        "result_digest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effect_id", "state", "receipt_id", "consumer", "confirmed_at"],
+      "properties": {
+        "effect_id": { "oneOf": [{ "$ref": "#/$defs/nonEmptyText" }, { "type": "null" }] },
+        "state": { "enum": ["NOT_STARTED", "NOT_REQUIRED", "PENDING", "CONSUMER_CONFIRMED", "FAILED"] },
+        "receipt_id": { "oneOf": [{ "$ref": "#/$defs/nonEmptyText" }, { "type": "null" }] },
+        "consumer": { "oneOf": [{ "$ref": "https://seif.dev/schemas/seif.object-ref.v1.schema.json#/$defs/objectRef" }, { "type": "null" }] },
+        "confirmed_at": { "oneOf": [{ "$ref": "#/$defs/utcTimestamp" }, { "type": "null" }] }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyText": { "type": "string", "minLength": 1, "maxLength": 512 },
+    "contractId": { "type": "string", "pattern": "^seif\\.[a-z][a-z0-9.-]{1,126}\\.v[1-9][0-9]*$" },
+    "utcTimestamp": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

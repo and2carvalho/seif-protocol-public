@@ -1,0 +1,33 @@
+{
+  "schema": "seif.lifecycle-cycle.v1",
+  "cycle_id": "example-cycle-0001",
+  "workspace": "example-workspace",
+  "loop": "loop-1-product",
+  "stage": "triage",
+  "recorded_at": "2026-12-28T20:00:00Z",
+  "interaction": {
+    "trace_ref": "trace:example-001",
+    "outcome_ref": "outcome:example-001",
+    "gap_refs": ["gap:example-001"],
+    "raw_content_included": false
+  },
+  "candidates": [
+    {
+      "id": "candidate-example-001",
+      "artifact_type": "test",
+      "source": "gap:example-001",
+      "created_at": "2026-12-28T20:00:00Z",
+      "reviewer": { "principal": "example-curator", "role": "curator", "model_family": "example-family-a" },
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "disposition": "pending",
+      "secret_scan_ok": true,
+      "summary": "Illustrative candidate; no approval is asserted."
+    }
+  ],
+  "provenance": {
+    "producer": "example",
+    "decision_ref": "decision:example",
+    "secret_free": true,
+    "raw_interaction_excluded": true
+  }
+}

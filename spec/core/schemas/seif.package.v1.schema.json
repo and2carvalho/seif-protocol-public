@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/schemas/seif.package.v1.schema.json",
+  "title": "SEIF Package v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "scope",
+    "version",
+    "digest",
+    "origin",
+    "dependencies",
+    "requirements",
+    "capabilities_requested",
+    "content",
+    "composition_points"
+  ],
+  "properties": {
+    "schema": { "const": "seif.package.v1" },
+    "id": { "$ref": "#/$defs/id" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": { "kind": { "$ref": "#/$defs/text" }, "id": { "$ref": "#/$defs/text" } }
+    },
+    "version": { "$ref": "#/$defs/text" },
+    "digest": { "$ref": "#/$defs/digest" },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "license"],
+      "properties": {
+        "source": { "$ref": "#/$defs/pinnedObjectRef" },
+        "license": { "$ref": "#/$defs/text" }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pinnedObjectRef" }
+    },
+    "requirements": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pinnedObjectRef" }
+    },
+    "capabilities_requested": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/objectRef" }
+    },
+    "content": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/content" }
+    },
+    "composition_points": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/compositionPoint" }
+    },
+    "provides": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 32,
+      "items": { "$ref": "#/$defs/id" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "objectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "kind", "id", "scope"],
+      "properties": {
+        "schema": { "const": "seif.object-ref.v1" },
+        "kind": { "$ref": "#/$defs/text" },
+        "id": { "$ref": "#/$defs/text" },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": {
+            "kind": { "$ref": "#/$defs/text" },
+            "id": { "$ref": "#/$defs/text" }
+          }
+        },
+        "version": { "$ref": "#/$defs/text" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "pinnedObjectRef": {
+      "allOf": [
+        { "$ref": "#/$defs/objectRef" },
+        { "required": ["version", "digest"] }
+      ]
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "media_type", "digest", "size_bytes"],
+      "properties": {
+        "ref": { "$ref": "#/$defs/objectRef" },
+        "media_type": { "type": "string", "pattern": "^[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+$" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "size_bytes": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      }
+    },
+    "compositionPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "ref", "cardinality"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "$ref": "#/$defs/text" },
+        "ref": { "$ref": "#/$defs/objectRef" },
+        "cardinality": { "enum": ["one", "many"] }
+      }
+    }
+  }
+}

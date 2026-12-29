@@ -1,0 +1,4 @@
+# Test dependencies for seif-protocol (specification & schema vectors repo).
+# Compile with: uv pip compile --generate-hashes --python-version 3.12 -o requirements-dev.txt requirements-dev.in
+jsonschema>=4.23,<5
+pytest>=8.0,<9

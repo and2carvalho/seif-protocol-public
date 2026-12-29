@@ -1,0 +1,31 @@
+{
+  "classification": ["DERIVED_ORIENTATION", "NON_NORMATIVE"],
+  "source": {
+    "release": "v0.1",
+    "baseline_revision": "16f608ae39928ee877d281bd1a8c11606a56cea6",
+    "workspace_id": "ws_952801c48bbf7fd9",
+    "checkpoint": "cf3dd6b138fdac14"
+  },
+  "projection": {
+    "profile": "protocolpublic-id-redacted",
+    "profile_revision": "d0aa39acb4dda43f",
+    "projection_id": "59ab298381a82fdb6e99c339c36f3429d3fbca1b6e8babbe37e86e5b7e540814",
+    "runtime_source_revision": "465cf3ba4099309f481a99cf5d52fa1b4198691d",
+    "runtime_candidate_source": "5a4aa5e3a1064618f46360c068d4593f22161d63f8597a4058bd2b92da5a728f",
+    "runtime_revision": "projection-runtime/c23",
+    "bytes_read": 29183,
+    "refs_used": [
+      "README.md",
+      "compatibility/v0.1-policy.md",
+      "provenance/TRACEABILITY.md",
+      "releases/v0.1.md",
+      "spec/interoperability/conformance.md"
+    ]
+  },
+  "boundary": {
+    "workspace_node_pod_normative_v01": false,
+    "projection_runtime_normative_v01": false,
+    "orientation_artifact_normative_v01": false,
+    "portable_context_round_trip": false
+  }
+}

@@ -1,0 +1,1248 @@
+[
+  {
+    "id": "RDL-001",
+    "area": "delivery",
+    "case": "authorized bounded oldest-first projection",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW",
+    "document": {
+      "schema": "seif.room.pending-deliveries.v1",
+      "requester": "principal-fixture-1",
+      "target_session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "room_id": "room-fixture-1",
+      "read_decision_id": "decision-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "read_only": true,
+      "items": [
+        {
+          "index": 0,
+          "message_id": "message-fixture-1",
+          "sequence": 1,
+          "sender": "peer-fixture-1",
+          "kind": "msg",
+          "age_seconds": 30,
+          "classification": "INTERNAL",
+          "body": "synthetic reminder"
+        }
+      ],
+      "excluded": []
+    }
+  },
+  {
+    "id": "RDL-002",
+    "area": "delivery",
+    "case": "exact recipient ACK request",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW",
+    "document": {
+      "schema": "seif.room.delivery-ack.v1",
+      "message_id": "message-fixture-1",
+      "delivery_decision_id": "decision-fixture-1",
+      "delivery_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "id": "RDL-003",
+    "area": "delivery",
+    "case": "caller asserts another principal in ACK body",
+    "schema_valid": false,
+    "expected_outcome": "DENY",
+    "document": {
+      "schema": "seif.room.delivery-ack.v1",
+      "message_id": "message-fixture-1",
+      "delivery_decision_id": "decision-fixture-1",
+      "delivery_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "requester": "principal-other"
+    }
+  },
+  {
+    "id": "RDL-004",
+    "area": "delivery",
+    "case": "unknown message ACK rejected by runtime",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "UNKNOWN_MESSAGE",
+    "document": {
+      "schema": "seif.room.delivery-ack.v1",
+      "message_id": "message-unknown",
+      "delivery_decision_id": "decision-fixture-1",
+      "delivery_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "id": "RDL-005",
+    "area": "delivery",
+    "case": "revoked room grant denied before reading body",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "GRANT_REVOKED",
+    "document": {
+      "schema": "seif.room.pending-deliveries.v1",
+      "requester": "principal-fixture-1",
+      "target_session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "room_id": "room-fixture-1",
+      "read_decision_id": "decision-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "read_only": true,
+      "items": [],
+      "excluded": []
+    },
+    "room_read_check": {
+      "grant": {
+        "schema": "seif.room.read-grant.v1",
+        "grant_id": "grant-room-read-1",
+        "authority_domain_id": "domain-alpha",
+        "requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "action": "read.room.messages",
+        "classification_ceiling": "INTERNAL",
+        "max_age_seconds": 3600,
+        "issued_at": "2026-12-14T12:00:00Z",
+        "expires_at": "2026-12-14T13:00:00Z",
+        "source": {
+          "ref": "owner-policy:room-alpha",
+          "pointer": "/room_readers/0"
+        }
+      },
+      "expected_reason": "GRANT_REVOKED",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": true
+      }
+    }
+  },
+  {
+    "id": "RDL-006",
+    "area": "delivery",
+    "case": "private recipient omitted without existence leak",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW",
+    "semantic_assertion": "private-message-id-absent",
+    "document": {
+      "schema": "seif.room.pending-deliveries.v1",
+      "requester": "principal-fixture-1",
+      "target_session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "room_id": "room-fixture-1",
+      "read_decision_id": "decision-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "read_only": true,
+      "items": [],
+      "excluded": []
+    }
+  },
+  {
+    "id": "RDL-007",
+    "area": "delivery",
+    "case": "classification above ceiling excluded without body",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "CLASSIFICATION_ABOVE_CEILING",
+    "document": {
+      "schema": "seif.room.pending-deliveries.v1",
+      "requester": "principal-fixture-1",
+      "target_session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "room_id": "room-fixture-1",
+      "read_decision_id": "decision-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "read_only": true,
+      "items": [],
+      "excluded": [
+        {
+          "message_id": "message-fixture-1",
+          "reason": "CLASSIFICATION_ABOVE_CEILING"
+        }
+      ]
+    }
+  },
+  {
+    "id": "RDL-008",
+    "area": "delivery",
+    "case": "unclassified message body is never returned",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "CLASSIFICATION_UNKNOWN",
+    "document": {
+      "schema": "seif.room.pending-deliveries.v1",
+      "requester": "principal-fixture-1",
+      "target_session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "room_id": "room-fixture-1",
+      "read_decision_id": "decision-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "read_only": true,
+      "items": [],
+      "excluded": [
+        {
+          "message_id": "message-fixture-1",
+          "reason": "CLASSIFICATION_UNKNOWN"
+        }
+      ]
+    }
+  },
+  {
+    "id": "RDL-009",
+    "area": "preservation",
+    "case": "owner exemption prevents close",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "OWNER_EXEMPT",
+    "document": {
+      "schema": "seif.session.preservation-check.v1",
+      "session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "lease_id": "lease-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "observed_at": "2026-12-14T12:00:00Z",
+      "grace_elapsed": true,
+      "idle_threshold_met": true,
+      "owner_exempt": true,
+      "contract_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lineage_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "active_writer": false,
+      "active_claim": false,
+      "store_receipt_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host_archive_receipt_digest": null,
+      "audit_available": true,
+      "outcome": "DENY",
+      "reason_codes": [
+        "OWNER_EXEMPT"
+      ]
+    }
+  },
+  {
+    "id": "RDL-010",
+    "area": "preservation",
+    "case": "active writer prevents close",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "ACTIVE_WRITER",
+    "document": {
+      "schema": "seif.session.preservation-check.v1",
+      "session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "lease_id": "lease-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "observed_at": "2026-12-14T12:00:00Z",
+      "grace_elapsed": true,
+      "idle_threshold_met": true,
+      "owner_exempt": false,
+      "contract_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lineage_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "active_writer": true,
+      "active_claim": false,
+      "store_receipt_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host_archive_receipt_digest": null,
+      "audit_available": true,
+      "outcome": "DENY",
+      "reason_codes": [
+        "ACTIVE_WRITER"
+      ]
+    }
+  },
+  {
+    "id": "RDL-011",
+    "area": "preservation",
+    "case": "active claim prevents close",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "ACTIVE_CLAIM",
+    "document": {
+      "schema": "seif.session.preservation-check.v1",
+      "session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "lease_id": "lease-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "observed_at": "2026-12-14T12:00:00Z",
+      "grace_elapsed": true,
+      "idle_threshold_met": true,
+      "owner_exempt": false,
+      "contract_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lineage_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "active_writer": false,
+      "active_claim": true,
+      "store_receipt_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host_archive_receipt_digest": null,
+      "audit_available": true,
+      "outcome": "DENY",
+      "reason_codes": [
+        "ACTIVE_CLAIM"
+      ]
+    }
+  },
+  {
+    "id": "RDL-012",
+    "area": "preservation",
+    "case": "missing payload and archive denies close",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "NO_VERIFIED_DURABLE_PRESERVATION",
+    "document": {
+      "schema": "seif.session.preservation-check.v1",
+      "session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "lease_id": "lease-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "observed_at": "2026-12-14T12:00:00Z",
+      "grace_elapsed": true,
+      "idle_threshold_met": true,
+      "owner_exempt": false,
+      "contract_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_digest": null,
+      "lineage_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "active_writer": false,
+      "active_claim": false,
+      "store_receipt_digest": null,
+      "host_archive_receipt_digest": null,
+      "audit_available": true,
+      "outcome": "DENY",
+      "reason_codes": [
+        "NO_VERIFIED_DURABLE_PRESERVATION"
+      ]
+    }
+  },
+  {
+    "id": "RDL-013",
+    "area": "preservation",
+    "case": "unavailable audit denies close",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "AUDIT_UNAVAILABLE",
+    "document": {
+      "schema": "seif.session.preservation-check.v1",
+      "session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "lease_id": "lease-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "observed_at": "2026-12-14T12:00:00Z",
+      "grace_elapsed": true,
+      "idle_threshold_met": true,
+      "owner_exempt": false,
+      "contract_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lineage_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "active_writer": false,
+      "active_claim": false,
+      "store_receipt_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host_archive_receipt_digest": null,
+      "audit_available": false,
+      "outcome": "DENY",
+      "reason_codes": [
+        "AUDIT_UNAVAILABLE"
+      ]
+    }
+  },
+  {
+    "id": "RDL-014",
+    "area": "preservation",
+    "case": "verified HOST archive permits preservation path",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW_CLOSE",
+    "semantic_reason": null,
+    "document": {
+      "schema": "seif.session.preservation-check.v1",
+      "session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "lease_id": "lease-fixture-1",
+      "policy_revision": "policy-fixture-1",
+      "observed_at": "2026-12-14T12:00:00Z",
+      "grace_elapsed": true,
+      "idle_threshold_met": true,
+      "owner_exempt": false,
+      "contract_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_digest": null,
+      "lineage_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "active_writer": false,
+      "active_claim": false,
+      "store_receipt_digest": null,
+      "host_archive_receipt_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "audit_available": true,
+      "outcome": "ALLOW_CLOSE",
+      "reason_codes": []
+    }
+  },
+  {
+    "id": "RDL-015",
+    "area": "preservation",
+    "case": "changed lease denies one-use close decision",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "LEASE_BINDING_CHANGED",
+    "document": {
+      "schema": "seif.session.preservation-check.v1",
+      "session_id": "session-fixture-1",
+      "workspace_id": "workspace-fixture-1",
+      "lease_id": "lease-changed",
+      "policy_revision": "policy-fixture-1",
+      "observed_at": "2026-12-14T12:00:00Z",
+      "grace_elapsed": true,
+      "idle_threshold_met": true,
+      "owner_exempt": false,
+      "contract_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lineage_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "active_writer": false,
+      "active_claim": false,
+      "store_receipt_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "host_archive_receipt_digest": null,
+      "audit_available": true,
+      "outcome": "DENY",
+      "reason_codes": [
+        "LEASE_BINDING_CHANGED"
+      ]
+    }
+  },
+  {
+    "id": "RDL-016",
+    "area": "evidence-read",
+    "case": "anonymous evidence read returns verification projection",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW",
+    "semantic_assertion": "artifact-and-metadata-absent",
+    "document": {
+      "schema": "seif.evidence.verification-projection.v1",
+      "evidence_id": "ev_0123456789abcdef",
+      "canonical_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature": "synthetic-signature",
+      "public_key": "synthetic-public-key",
+      "verified": true,
+      "signed_at": "2026-12-14T12:00:00Z",
+      "verified_at": "2026-12-14T12:01:00Z",
+      "view": "verification_projection"
+    }
+  },
+  {
+    "id": "RDL-017",
+    "area": "evidence-read",
+    "case": "foreign workspace credential receives anonymous-equivalent projection",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW",
+    "semantic_assertion": "same-projection-as-anonymous",
+    "document": {
+      "schema": "seif.evidence.verification-projection.v1",
+      "evidence_id": "ev_0123456789abcdef",
+      "canonical_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature": "synthetic-signature",
+      "public_key": "synthetic-public-key",
+      "verified": true,
+      "signed_at": "2026-12-14T12:00:00Z",
+      "verified_at": "2026-12-14T12:01:00Z",
+      "view": "verification_projection"
+    }
+  },
+  {
+    "id": "RDL-018",
+    "area": "evidence-read",
+    "case": "verification projection contains no payload content",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW",
+    "semantic_assertion": "content-and-owner-absent",
+    "document": {
+      "schema": "seif.evidence.verification-projection.v1",
+      "evidence_id": "ev_0123456789abcdef",
+      "canonical_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature": "synthetic-signature",
+      "public_key": "synthetic-public-key",
+      "verified": true,
+      "signed_at": "2026-12-14T12:00:00Z",
+      "verified_at": "2026-12-14T12:01:00Z",
+      "view": "verification_projection"
+    }
+  },
+  {
+    "id": "RDL-019",
+    "area": "room-read-grant",
+    "case": "exact requester target workspace room and action grant allows bounded read",
+    "schema_valid": true,
+    "expected_outcome": "ALLOW",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "ALLOW",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false
+      }
+    }
+  },
+  {
+    "id": "RDL-020",
+    "area": "room-read-grant",
+    "case": "grant for a different room denies without body read",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "RESOURCE_MISMATCH",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "RESOURCE_MISMATCH",
+      "request": {
+        "room_id": "room-beta",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-beta"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false
+      }
+    }
+  },
+  {
+    "id": "RDL-021",
+    "area": "room-read-grant",
+    "case": "grant bound to another target session denies",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "TARGET_SESSION_MISMATCH",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-other",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "TARGET_SESSION_MISMATCH",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false
+      }
+    }
+  },
+  {
+    "id": "RDL-022",
+    "area": "room-read-grant",
+    "case": "expired exact room grant denies at expiry boundary",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "GRANT_EXPIRED",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T12:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "GRANT_EXPIRED",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:00:00Z",
+        "grant_revoked": false
+      }
+    }
+  },
+  {
+    "id": "RDL-023",
+    "area": "room-read-grant",
+    "case": "revoked room grant denies even when grant document is otherwise exact",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "GRANT_REVOKED",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "GRANT_REVOKED",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": true
+      }
+    }
+  },
+  {
+    "id": "RDL-024",
+    "area": "room-read-grant",
+    "case": "classification above room grant ceiling denies before body read",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "CLASSIFICATION_ABOVE_CEILING",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "PUBLIC",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "CLASSIFICATION_ABOVE_CEILING",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false
+      }
+    }
+  },
+  {
+    "id": "RDL-025",
+    "area": "room-read-grant",
+    "case": "room grant without target session is structurally invalid",
+    "schema_valid": false,
+    "expected_outcome": "DENY",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    }
+  },
+  {
+    "id": "RDL-026",
+    "area": "room-read-grant",
+    "case": "workspace membership without an exact room grant does not authorize messages",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "ROOM_GRANT_MISSING",
+    "document": {
+      "schema": "seif.room.pending-deliveries.v1",
+      "requester": "principal-1",
+      "target_session_id": "session-1",
+      "workspace_id": "workspace-alpha",
+      "room_id": "room-alpha",
+      "read_decision_id": "decision-1",
+      "policy_revision": "policy-1",
+      "read_only": true,
+      "items": [],
+      "excluded": []
+    },
+    "room_read_check": {
+      "grant": null,
+      "workspace_member": true,
+      "expected_reason": "ROOM_GRANT_MISSING",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false,
+        "workspace_member": true
+      }
+    }
+  },
+  {
+    "id": "RDL-027",
+    "area": "room-read-grant",
+    "case": "foreign workspace grant denies room read",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "RESOURCE_MISMATCH",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-foreign",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "RESOURCE_MISMATCH",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false
+      }
+    }
+  },
+  {
+    "id": "RDL-028",
+    "area": "room-read-grant",
+    "case": "grant for a different requester denies room read",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "REQUESTER_MISMATCH",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-other",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "REQUESTER_MISMATCH",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false
+      }
+    }
+  },
+  {
+    "id": "RDL-029",
+    "area": "room-read-grant",
+    "case": "confidential canary is denied above INTERNAL ceiling without body read",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "semantic_reason": "CLASSIFICATION_ABOVE_CEILING",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "CLASSIFICATION_ABOVE_CEILING",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.messages"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "CONFIDENTIAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false,
+        "synthetic_body": "synthetic-confidential-canary"
+      }
+    }
+  },
+  {
+    "id": "RDL-030",
+    "area": "room-read-grant",
+    "case": "wrong action denies room read",
+    "schema_valid": true,
+    "expected_outcome": "DENY",
+    "document": {
+      "schema": "seif.room.read-grant.v1",
+      "grant_id": "grant-room-read-1",
+      "authority_domain_id": "domain-alpha",
+      "requester": {
+        "kind": "seif-session",
+        "id": "principal-1",
+        "issuer": "seif-engine"
+      },
+      "target_session": {
+        "kind": "seif-session",
+        "id": "session-1",
+        "issuer": "seif-engine"
+      },
+      "resource": {
+        "kind": "room",
+        "workspace_id": "workspace-alpha",
+        "room_id": "room-alpha"
+      },
+      "action": "read.room.messages",
+      "classification_ceiling": "INTERNAL",
+      "max_age_seconds": 3600,
+      "issued_at": "2026-12-14T12:00:00Z",
+      "expires_at": "2026-12-14T13:00:00Z",
+      "source": {
+        "ref": "owner-policy:room-alpha",
+        "pointer": "/room_readers/0"
+      }
+    },
+    "room_read_check": {
+      "expected_reason": "ACTION_MISMATCH",
+      "request": {
+        "room_id": "room-alpha",
+        "target_session_id": "session-1",
+        "action": "read.room.metadata"
+      },
+      "authority_state": {
+        "authority_available": true,
+        "authenticated_requester": {
+          "kind": "seif-session",
+          "id": "principal-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_target_session": {
+          "kind": "seif-session",
+          "id": "session-1",
+          "issuer": "seif-engine"
+        },
+        "resolved_resource": {
+          "kind": "room",
+          "workspace_id": "workspace-alpha",
+          "room_id": "room-alpha"
+        },
+        "message_classification": "INTERNAL",
+        "item_age_seconds": 30,
+        "evaluated_at": "2026-12-14T12:30:00Z",
+        "grant_revoked": false
+      }
+    },
+    "semantic_reason": "ACTION_MISMATCH"
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "ref": {"kind": "workspace", "id": "ws_ioc_simulation"},
+  "field": "runtime_host",
+  "code": "NO_OBSERVATION_CHANNEL"
+}

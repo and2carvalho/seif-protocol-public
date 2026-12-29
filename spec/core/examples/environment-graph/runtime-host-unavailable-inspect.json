@@ -1,0 +1,111 @@
+{
+  "schema": "seif.inspect.v2",
+  "ref": {
+    "kind": "runtime-host",
+    "id": "docker/ns_01/runtime_01"
+  },
+  "label": "IOC Inner runtime host",
+  "kind_label": "Docker runtime host",
+  "coord": {
+    "path": [
+      [
+        "server",
+        "self"
+      ],
+      [
+        "nexus",
+        "host"
+      ],
+      [
+        "runtime-host",
+        "docker/ns_01/runtime_01"
+      ]
+    ],
+    "key": "seif:/server=self/nexus=host/runtime-host=docker/ns_01/runtime_01",
+    "digest": "sha256:91a8d4523701c361301d9029744e39c665fc0607d4e9d40d7fb2a14097db8881",
+    "anchored": false
+  },
+  "authority": {
+    "owner": "local",
+    "source": "runtime registry"
+  },
+  "epistemic": "UNAVAILABLE",
+  "state": null,
+  "declared": [
+    {
+      "key": "runtime.image",
+      "label": "Declared image",
+      "value": "ioc-simulation@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "project.seif.json#runtime.services/ioc"
+    },
+    {
+      "key": "runtime.service",
+      "label": "Declared service",
+      "value": "ioc",
+      "origin": "project.seif.json#runtime.services/ioc"
+    },
+    {
+      "key": "runtime.workspace_id",
+      "label": "Declared workspace",
+      "value": "ws_ioc_simulation",
+      "origin": "project.seif.json#workspaces/simulation"
+    }
+  ],
+  "effective": [
+    {
+      "key": "runtime.instance_id",
+      "label": "Provider instance identifier",
+      "value": "runtime_01",
+      "origin": "runtime registry",
+      "epistemic": "KNOWN"
+    },
+    {
+      "key": "runtime.namespace_id",
+      "label": "Provider namespace",
+      "value": "ns_01",
+      "origin": "runtime registry",
+      "epistemic": "KNOWN"
+    },
+    {
+      "key": "runtime.provider",
+      "label": "Runtime provider",
+      "value": "docker",
+      "origin": "runtime registry",
+      "epistemic": "KNOWN"
+    }
+  ],
+  "persisted": [],
+  "facts": [],
+  "counts": {},
+  "operations": [],
+  "related": [
+    {
+      "relation": "runs",
+      "direction": "out",
+      "ref": {
+        "kind": "workspace",
+        "id": "ws_ioc_simulation"
+      },
+      "label": "IOC simulation workspace",
+      "origin": "project.seif.json#runtime.services/ioc",
+      "basis": "declared",
+      "epistemic": "KNOWN"
+    }
+  ],
+  "evidence": [],
+  "unknowns": [
+    {
+      "field": "availability",
+      "code": "MOTOR_UNAVAILABLE"
+    },
+    {
+      "field": "persisted",
+      "code": "ENGINE_NOT_QUERIED"
+    }
+  ],
+  "excluded_counts": {},
+  "source_revision": null,
+  "revision": "sha256:b211a81b78a4915b84162e6ca5bceb738ec8257e14c0d7a3436bdbc558ee548e",
+  "engine": "not_queried",
+  "observed_at": "2026-12-13T12:00:00Z"
+}

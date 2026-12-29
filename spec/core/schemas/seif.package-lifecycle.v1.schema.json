@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/schemas/seif.package-lifecycle.v1.schema.json",
+  "title": "SEIF Package Lifecycle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "package_ref",
+    "package_digest",
+    "state",
+    "previous_state",
+    "observed_at",
+    "activation_decision",
+    "composition_ref"
+  ],
+  "properties": {
+    "schema": { "const": "seif.package-lifecycle.v1" },
+    "package_ref": { "$ref": "#/$defs/objectRef" },
+    "package_digest": { "$ref": "#/$defs/digest" },
+    "state": { "enum": ["discovered", "imported", "validated", "activated"] },
+    "previous_state": {
+      "oneOf": [
+        { "type": "null" },
+        { "enum": ["discovered", "imported", "validated"] }
+      ]
+    },
+    "observed_at": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "activation_decision": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/objectRef" }
+      ]
+    },
+    "composition_ref": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/$defs/objectRef" }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "state": { "const": "discovered" } } },
+      "then": {
+        "properties": { "previous_state": { "type": "null" }, "activation_decision": { "type": "null" }, "composition_ref": { "type": "null" } }
+      }
+    },
+    {
+      "if": { "properties": { "state": { "const": "imported" } } },
+      "then": {
+        "properties": { "previous_state": { "const": "discovered" }, "activation_decision": { "type": "null" }, "composition_ref": { "type": "null" } }
+      }
+    },
+    {
+      "if": { "properties": { "state": { "const": "validated" } } },
+      "then": {
+        "properties": { "previous_state": { "const": "imported" }, "activation_decision": { "type": "null" }, "composition_ref": { "type": "null" } }
+      }
+    },
+    {
+      "if": { "properties": { "state": { "const": "activated" } } },
+      "then": {
+        "properties": { "previous_state": { "const": "validated" }, "activation_decision": { "$ref": "#/$defs/objectRef" }, "composition_ref": { "$ref": "#/$defs/objectRef" } }
+      }
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "objectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "kind", "id", "scope", "version", "digest"],
+      "properties": {
+        "schema": { "const": "seif.object-ref.v1" },
+        "kind": { "$ref": "#/$defs/text" },
+        "id": { "$ref": "#/$defs/text" },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "id"],
+          "properties": { "kind": { "$ref": "#/$defs/text" }, "id": { "$ref": "#/$defs/text" } }
+        },
+        "version": { "$ref": "#/$defs/text" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    }
+  }
+}

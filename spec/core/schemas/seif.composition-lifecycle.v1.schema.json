@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/schemas/seif.composition-lifecycle.v1.schema.json",
+  "title": "SEIF Composition Lifecycle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "composition_ref", "composition_digest", "state", "previous_state", "observed_at", "dependency_closure", "plan_ref", "operation_refs", "observation_ref", "rollback_target"],
+  "properties": {
+    "schema": { "const": "seif.composition-lifecycle.v1" },
+    "composition_ref": { "$ref": "#/$defs/pinnedObjectRef" },
+    "composition_digest": { "$ref": "#/$defs/digest" },
+    "state": { "enum": ["desired", "closure-resolved", "planned", "authorization-required", "materializing", "verifying", "observed", "drifted", "rollback-required", "rolling-back", "rolled-back"] },
+    "previous_state": { "oneOf": [{ "type": "null" }, { "enum": ["desired", "closure-resolved", "planned", "authorization-required", "materializing", "verifying", "observed", "drifted", "rollback-required", "rolling-back"] }] },
+    "observed_at": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "dependency_closure": { "type": "array", "items": { "$ref": "#/$defs/pinnedObjectRef" } },
+    "plan_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/objectRef" }] },
+    "operation_refs": { "type": "array", "items": { "$ref": "#/$defs/objectRef" } },
+    "observation_ref": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/objectRef" }] },
+    "rollback_target": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/pinnedObjectRef" }] }
+  },
+  "allOf": [
+    { "if": { "properties": { "state": { "const": "desired" } } }, "then": { "properties": { "previous_state": { "type": "null" }, "dependency_closure": { "maxItems": 0 }, "plan_ref": { "type": "null" }, "operation_refs": { "maxItems": 0 }, "observation_ref": { "type": "null" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "closure-resolved" } } }, "then": { "properties": { "previous_state": { "const": "desired" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "type": "null" }, "operation_refs": { "maxItems": 0 }, "observation_ref": { "type": "null" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "planned" } } }, "then": { "properties": { "previous_state": { "const": "closure-resolved" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "maxItems": 0 }, "observation_ref": { "type": "null" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "authorization-required" } } }, "then": { "properties": { "previous_state": { "const": "planned" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "type": "null" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "materializing" } } }, "then": { "properties": { "previous_state": { "const": "authorization-required" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "type": "null" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "verifying" } } }, "then": { "properties": { "previous_state": { "const": "materializing" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "type": "null" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "observed" } } }, "then": { "properties": { "previous_state": { "const": "verifying" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "$ref": "#/$defs/objectRef" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "drifted" } } }, "then": { "properties": { "previous_state": { "const": "observed" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "$ref": "#/$defs/objectRef" }, "rollback_target": { "type": "null" } } } },
+    { "if": { "properties": { "state": { "const": "rollback-required" } } }, "then": { "properties": { "previous_state": { "const": "drifted" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "$ref": "#/$defs/objectRef" }, "rollback_target": { "$ref": "#/$defs/pinnedObjectRef" } } } },
+    { "if": { "properties": { "state": { "const": "rolling-back" } } }, "then": { "properties": { "previous_state": { "const": "rollback-required" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "$ref": "#/$defs/objectRef" }, "rollback_target": { "$ref": "#/$defs/pinnedObjectRef" } } } },
+    { "if": { "properties": { "state": { "const": "rolled-back" } } }, "then": { "properties": { "previous_state": { "const": "rolling-back" }, "dependency_closure": { "minItems": 1 }, "plan_ref": { "$ref": "#/$defs/objectRef" }, "operation_refs": { "minItems": 1 }, "observation_ref": { "$ref": "#/$defs/objectRef" }, "rollback_target": { "$ref": "#/$defs/pinnedObjectRef" } } } }
+  ],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 512, "pattern": "^[^\\u0000-\\u001F\\u007F]+$" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "scope": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "$ref": "#/$defs/text" }, "id": { "$ref": "#/$defs/text" } } },
+    "objectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "kind", "id", "scope"],
+      "properties": { "schema": { "const": "seif.object-ref.v1" }, "kind": { "$ref": "#/$defs/text" }, "id": { "$ref": "#/$defs/text" }, "scope": { "$ref": "#/$defs/scope" }, "version": { "$ref": "#/$defs/text" }, "digest": { "$ref": "#/$defs/digest" } }
+    },
+    "pinnedObjectRef": { "allOf": [{ "$ref": "#/$defs/objectRef" }, { "required": ["version", "digest"] }] }
+  }
+}

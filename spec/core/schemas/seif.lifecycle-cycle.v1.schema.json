@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schemas/seif.lifecycle-cycle.v1.schema.json",
+  "title": "SEIF Lifecycle Cycle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "cycle_id", "workspace", "loop", "stage", "candidates", "provenance"],
+  "properties": {
+    "schema": { "const": "seif.lifecycle-cycle.v1" },
+    "cycle_id": { "type": "string", "minLength": 1 },
+    "workspace": { "type": "string", "minLength": 1 },
+    "loop": { "enum": ["loop-1-product", "loop-2-organization", "loop-3-ecosystem"] },
+    "stage": { "enum": ["interaction", "triage", "gate", "build", "distribution", "measure"] },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "interaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["trace_ref", "outcome_ref", "raw_content_included"],
+      "properties": {
+        "trace_ref": { "$ref": "#/$defs/ref" },
+        "outcome_ref": { "$ref": "#/$defs/ref" },
+        "gap_refs": { "type": "array", "items": { "$ref": "#/$defs/ref" }, "uniqueItems": true },
+        "raw_content_included": { "const": false }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/candidate" }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["build_ref", "digest", "test_evidence_ref", "required_tests_passed", "servable"],
+      "properties": {
+        "build_ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "test_evidence_ref": { "$ref": "#/$defs/ref" },
+        "required_tests_passed": { "const": true },
+        "servable": { "type": "boolean" }
+      }
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_ref", "digest", "authority_transfer"],
+      "properties": {
+        "asset_ref": { "$ref": "#/$defs/ref" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "authority_transfer": { "const": false },
+        "consumer_workspaces": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questions_total", "gaps", "tests_total", "tests_passed", "tests_failed", "assets_promoted", "failures_avoided", "comparison"],
+      "properties": {
+        "questions_total": { "type": "integer", "minimum": 0 },
+        "gaps": { "type": "integer", "minimum": 0 },
+        "tests_total": { "type": "integer", "minimum": 0 },
+        "tests_passed": { "type": "integer", "minimum": 0 },
+        "tests_failed": { "type": "integer", "minimum": 0 },
+        "assets_promoted": { "type": "integer", "minimum": 0 },
+        "failures_avoided": { "type": "integer", "minimum": 0 },
+        "coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+        "gap_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "comparison": { "enum": ["comparable", "not_comparable", "baseline"] },
+        "comparison_ref": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["producer", "decision_ref", "secret_free", "raw_interaction_excluded"],
+      "properties": {
+        "producer": { "type": "string", "minLength": 1 },
+        "decision_ref": { "$ref": "#/$defs/ref" },
+        "secret_free": { "const": true },
+        "raw_interaction_excluded": { "const": true }
+      }
+    },
+    "previous_cycle_digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "ref": { "type": "string", "minLength": 1 },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "artifact_type", "source", "created_at", "reviewer", "digest", "disposition", "secret_scan_ok"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "artifact_type": { "enum": ["test", "memory_knowledge", "capability", "reusable_asset"] },
+        "source": { "$ref": "#/$defs/ref" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "reviewer": { "$ref": "#/$defs/review" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "disposition": { "enum": ["pending", "approved", "rejected", "escalated"] },
+        "secret_scan_ok": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "human_review_ref": { "$ref": "#/$defs/ref" },
+        "independent_review": { "$ref": "#/$defs/independentReview" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "disposition": { "const": "approved" } }, "required": ["disposition"] },
+          "then": {
+            "required": ["independent_review"],
+            "properties": {
+              "secret_scan_ok": { "const": true },
+              "independent_review": {
+                "allOf": [
+                  { "$ref": "#/$defs/independentReview" },
+                  { "properties": { "decision": { "const": "approve" } }, "required": ["decision"] }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principal", "role", "model_family"],
+      "properties": {
+        "principal": { "type": "string", "minLength": 1 },
+        "role": { "const": "curator" },
+        "model_family": { "type": "string", "minLength": 1 }
+      }
+    },
+    "independentReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["principal", "model_family", "decision", "evidence_ref"],
+      "properties": {
+        "principal": { "type": "string", "minLength": 1 },
+        "model_family": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["approve", "reject"] },
+        "evidence_ref": { "$ref": "#/$defs/ref" }
+      }
+    }
+  }
+}

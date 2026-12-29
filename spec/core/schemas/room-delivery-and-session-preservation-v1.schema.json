@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/spec/room-delivery-and-session-preservation-v1.schema.json",
+  "title": "SEIF room delivery and session preservation candidate",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/roomReadGrant" },
+    { "$ref": "#/$defs/pendingDeliveries" },
+    { "$ref": "#/$defs/deliveryAck" },
+    { "$ref": "#/$defs/preservationCheck" },
+    { "$ref": "#/$defs/evidenceVerificationProjection" }
+  ],
+  "$defs": {
+    "roomReadGrant": {
+      "type": "object",
+      "required": ["schema", "grant_id", "authority_domain_id", "requester", "target_session", "resource", "action", "classification_ceiling", "max_age_seconds", "issued_at", "expires_at", "source"],
+      "properties": {
+        "schema": { "const": "seif.room.read-grant.v1" },
+        "grant_id": { "type": "string", "minLength": 1 },
+        "authority_domain_id": { "type": "string", "minLength": 1 },
+        "requester": { "$ref": "#/$defs/principal" },
+        "target_session": { "$ref": "#/$defs/principal" },
+        "resource": {
+          "type": "object",
+          "required": ["kind", "workspace_id", "room_id"],
+          "properties": {
+            "kind": { "const": "room" },
+            "workspace_id": { "type": "string", "minLength": 1 },
+            "room_id": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "action": { "const": "read.room.messages" },
+        "classification_ceiling": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL"] },
+        "max_age_seconds": { "type": "integer", "minimum": 1 },
+        "issued_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": "string", "format": "date-time" },
+        "source": {
+          "type": "object",
+          "required": ["ref", "pointer"],
+          "properties": {
+            "ref": { "type": "string", "minLength": 1 },
+            "pointer": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "principal": {
+      "type": "object",
+      "required": ["kind", "id", "issuer"],
+      "properties": {
+        "kind": { "const": "seif-session" },
+        "id": { "type": "string", "minLength": 1 },
+        "issuer": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "pendingDeliveries": {
+      "type": "object",
+      "required": ["schema", "requester", "target_session_id", "workspace_id", "room_id", "read_decision_id", "policy_revision", "read_only", "items", "excluded"],
+      "properties": {
+        "schema": { "const": "seif.room.pending-deliveries.v1" },
+        "requester": { "type": "string", "minLength": 1 },
+        "target_session_id": { "type": "string", "minLength": 1 },
+        "workspace_id": { "type": "string", "minLength": 1 },
+        "room_id": { "type": "string", "minLength": 1 },
+        "read_decision_id": { "type": "string", "minLength": 1 },
+        "policy_revision": { "type": "string", "minLength": 1 },
+        "read_only": { "const": true },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+        "excluded": { "type": "array", "items": { "$ref": "#/$defs/exclusion" } }
+      },
+      "additionalProperties": false
+    },
+    "item": {
+      "type": "object",
+      "required": ["index", "message_id", "sequence", "sender", "kind", "age_seconds", "classification", "body"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "message_id": { "type": "string", "minLength": 1 },
+        "sequence": { "type": "integer", "minimum": 0 },
+        "sender": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "minLength": 1 },
+        "age_seconds": { "type": "integer", "minimum": 0 },
+        "classification": { "enum": ["PUBLIC", "INTERNAL", "CONFIDENTIAL"] },
+        "body": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "exclusion": {
+      "type": "object",
+      "required": ["message_id", "reason"],
+      "properties": {
+        "message_id": { "type": "string", "minLength": 1 },
+        "reason": { "enum": ["CLASSIFICATION_UNKNOWN", "CLASSIFICATION_ABOVE_CEILING", "SOURCE_REDACTED", "POLICY_ITEM_LIMIT", "POLICY_BYTE_LIMIT", "GRANT_DENIED"] }
+      },
+      "additionalProperties": false
+    },
+    "deliveryAck": {
+      "type": "object",
+      "required": ["schema", "message_id", "delivery_decision_id", "delivery_digest"],
+      "properties": {
+        "schema": { "const": "seif.room.delivery-ack.v1" },
+        "message_id": { "type": "string", "minLength": 1 },
+        "delivery_decision_id": { "type": "string", "minLength": 1 },
+        "delivery_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "preservationCheck": {
+      "type": "object",
+      "required": ["schema", "session_id", "workspace_id", "lease_id", "policy_revision", "observed_at", "grace_elapsed", "idle_threshold_met", "owner_exempt", "contract_digest", "payload_digest", "lineage_digest", "active_writer", "active_claim", "store_receipt_digest", "host_archive_receipt_digest", "audit_available", "outcome", "reason_codes"],
+      "properties": {
+        "schema": { "const": "seif.session.preservation-check.v1" },
+        "session_id": { "type": "string", "minLength": 1 },
+        "workspace_id": { "type": "string", "minLength": 1 },
+        "lease_id": { "type": "string", "minLength": 1 },
+        "policy_revision": { "type": "string", "minLength": 1 },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "grace_elapsed": { "type": "boolean" },
+        "idle_threshold_met": { "type": "boolean" },
+        "owner_exempt": { "type": "boolean" },
+        "contract_digest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "payload_digest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "lineage_digest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "active_writer": { "type": "boolean" },
+        "active_claim": { "type": "boolean" },
+        "store_receipt_digest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "host_archive_receipt_digest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "audit_available": { "type": "boolean" },
+        "outcome": { "enum": ["ALLOW_CLOSE", "DENY"] },
+        "reason_codes": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      },
+      "additionalProperties": false
+    },
+    "evidenceVerificationProjection": {
+      "type": "object",
+      "required": ["schema", "evidence_id", "canonical_hash", "signature", "public_key", "verified", "signed_at", "verified_at", "view"],
+      "properties": {
+        "schema": { "const": "seif.evidence.verification-projection.v1" },
+        "evidence_id": { "type": "string", "pattern": "^ev_[0-9a-f]{16}$" },
+        "canonical_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "signature": { "type": "string", "minLength": 1 },
+        "public_key": { "type": "string", "minLength": 1 },
+        "verified": { "type": "boolean" },
+        "signed_at": { "type": ["string", "null"], "format": "date-time" },
+        "verified_at": { "type": "string", "format": "date-time" },
+        "view": { "const": "verification_projection" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

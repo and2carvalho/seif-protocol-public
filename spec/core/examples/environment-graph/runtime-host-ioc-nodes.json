@@ -1,0 +1,101 @@
+[
+  {
+    "ref": {
+      "kind": "nexus",
+      "id": "host"
+    },
+    "label": "Outter host",
+    "kind_label": "Outter host",
+    "coord": {
+      "path": [
+        [
+          "server",
+          "self"
+        ],
+        [
+          "nexus",
+          "host"
+        ]
+      ],
+      "key": "seif:/server=self/nexus=host",
+      "digest": "sha256:8744ccf2759e9237bc11afe1f8d44ebbcfbbc8e5aeef7f490877cdf55f40f82b",
+      "anchored": false
+    },
+    "epistemic": "KNOWN",
+    "state": null,
+    "has_children": true,
+    "source": "runtime inventory",
+    "source_revision": null
+  },
+  {
+    "ref": {
+      "kind": "runtime-host",
+      "id": "docker/ns_01/runtime_01"
+    },
+    "label": "IOC Inner runtime host",
+    "kind_label": "Docker runtime host",
+    "coord": {
+      "path": [
+        [
+          "server",
+          "self"
+        ],
+        [
+          "nexus",
+          "host"
+        ],
+        [
+          "runtime-host",
+          "docker/ns_01/runtime_01"
+        ]
+      ],
+      "key": "seif:/server=self/nexus=host/runtime-host=docker/ns_01/runtime_01",
+      "digest": "sha256:91a8d4523701c361301d9029744e39c665fc0607d4e9d40d7fb2a14097db8881",
+      "anchored": false
+    },
+    "epistemic": "OBSERVED",
+    "state": {
+      "value": "available",
+      "vocabulary": "runtime-host.availability"
+    },
+    "has_children": true,
+    "source": "docker inspect",
+    "source_revision": null
+  },
+  {
+    "ref": {
+      "kind": "workspace",
+      "id": "ws_ioc_simulation"
+    },
+    "label": "IOC simulation workspace",
+    "kind_label": "Workspace",
+    "coord": {
+      "path": [
+        [
+          "server",
+          "self"
+        ],
+        [
+          "nexus",
+          "host"
+        ],
+        [
+          "runtime-host",
+          "docker/ns_01/runtime_01"
+        ],
+        [
+          "workspace",
+          "ws_ioc_simulation"
+        ]
+      ],
+      "key": "seif:/server=self/nexus=host/runtime-host=docker/ns_01/runtime_01/workspace=ws_ioc_simulation",
+      "digest": "sha256:2b82d175050aa12364a72b18712f44bb88923bffc0903dae8fa8b856a54585f2",
+      "anchored": false
+    },
+    "epistemic": "OBSERVED",
+    "state": null,
+    "has_children": false,
+    "source": "docker inspect",
+    "source_revision": null
+  }
+]

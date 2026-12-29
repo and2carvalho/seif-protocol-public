@@ -1,0 +1,124 @@
+{
+  "schema": "seif.inspect.v2",
+  "ref": {
+    "kind": "runtime-host",
+    "id": "docker/ns_01/runtime_01"
+  },
+  "label": "IOC Inner runtime host",
+  "kind_label": "Docker runtime host",
+  "coord": {
+    "path": [
+      [
+        "server",
+        "self"
+      ],
+      [
+        "nexus",
+        "host"
+      ],
+      [
+        "runtime-host",
+        "docker/ns_01/runtime_01"
+      ]
+    ],
+    "key": "seif:/server=self/nexus=host/runtime-host=docker/ns_01/runtime_01",
+    "digest": "sha256:91a8d4523701c361301d9029744e39c665fc0607d4e9d40d7fb2a14097db8881",
+    "anchored": false
+  },
+  "authority": {
+    "owner": "local",
+    "source": "docker inspect"
+  },
+  "epistemic": "OBSERVED",
+  "state": {
+    "value": "available",
+    "vocabulary": "runtime-host.availability"
+  },
+  "declared": [
+    {
+      "key": "runtime.image",
+      "label": "Declared image",
+      "value": "ioc-simulation@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": "project.seif.json#runtime.services/ioc"
+    },
+    {
+      "key": "runtime.service",
+      "label": "Declared service",
+      "value": "ioc",
+      "origin": "project.seif.json#runtime.services/ioc"
+    },
+    {
+      "key": "runtime.workspace_id",
+      "label": "Declared workspace",
+      "value": "ws_ioc_simulation",
+      "origin": "project.seif.json#workspaces/simulation"
+    }
+  ],
+  "effective": [
+    {
+      "key": "runtime.availability",
+      "label": "Provider availability",
+      "value": "available",
+      "origin": "docker inspect",
+      "epistemic": "OBSERVED"
+    },
+    {
+      "key": "runtime.instance_id",
+      "label": "Provider instance identifier",
+      "value": "runtime_01",
+      "origin": "docker inspect",
+      "epistemic": "OBSERVED"
+    },
+    {
+      "key": "runtime.namespace_id",
+      "label": "Provider namespace",
+      "value": "ns_01",
+      "origin": "docker inspect",
+      "epistemic": "OBSERVED"
+    },
+    {
+      "key": "runtime.provider",
+      "label": "Runtime provider",
+      "value": "docker",
+      "origin": "docker inspect",
+      "epistemic": "OBSERVED"
+    },
+    {
+      "key": "runtime.workspace_id",
+      "label": "Attached workspace",
+      "value": "ws_ioc_simulation",
+      "origin": "docker inspect",
+      "epistemic": "OBSERVED"
+    }
+  ],
+  "persisted": [],
+  "facts": [],
+  "counts": {},
+  "operations": [],
+  "related": [
+    {
+      "relation": "runs",
+      "direction": "out",
+      "ref": {
+        "kind": "workspace",
+        "id": "ws_ioc_simulation"
+      },
+      "label": "IOC simulation workspace",
+      "origin": "docker inspect",
+      "basis": "observed",
+      "epistemic": "OBSERVED"
+    }
+  ],
+  "evidence": [],
+  "unknowns": [
+    {
+      "field": "persisted",
+      "code": "ENGINE_NOT_QUERIED"
+    }
+  ],
+  "excluded_counts": {},
+  "source_revision": null,
+  "revision": "sha256:3f56c66c6c1919121b80996434d324fc9a0544fb2e561700298cceddc766f409",
+  "engine": "not_queried",
+  "observed_at": "2026-12-13T12:00:00Z"
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seifprotocol.com/schemas/seif.lifecycle-catalog.v1.schema.json",
+  "title": "SEIF Lifecycle Asset Catalog v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "catalog_id",
+    "version",
+    "updated_at",
+    "publisher",
+    "authority_transfer",
+    "assets",
+    "consumers"
+  ],
+  "properties": {
+    "schema": { "const": "seif.lifecycle-catalog.v1" },
+    "catalog_id": { "$ref": "#/$defs/id" },
+    "version": { "type": "integer", "minimum": 1 },
+    "updated_at": { "$ref": "#/$defs/time" },
+    "publisher": { "$ref": "#/$defs/id" },
+    "authority_transfer": { "const": false },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "artifact_type",
+          "version",
+          "digest",
+          "source",
+          "created_at",
+          "reviewer",
+          "secret_free",
+          "path"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "artifact_type": { "enum": ["test", "memory_knowledge", "capability", "reusable_asset"] },
+          "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "digest": { "$ref": "#/$defs/digest" },
+          "source": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "created_at": { "$ref": "#/$defs/time" },
+          "reviewer": { "$ref": "#/$defs/id" },
+          "secret_free": { "const": true },
+          "path": { "$ref": "#/$defs/relpath" },
+          "source_cycle_digest": { "$ref": "#/$defs/digest" },
+          "description": { "type": "string", "maxLength": 500 }
+        }
+      }
+    },
+    "consumers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["workspace", "consumed_assets", "verified_at"],
+        "properties": {
+          "workspace": { "$ref": "#/$defs/id" },
+          "consumed_assets": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["asset_id", "digest", "target_path"],
+              "properties": {
+                "asset_id": { "$ref": "#/$defs/id" },
+                "digest": { "$ref": "#/$defs/digest" },
+                "target_path": { "$ref": "#/$defs/relpath" }
+              }
+            }
+          },
+          "verified_at": { "$ref": "#/$defs/time" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "not": { "pattern": "\\n" }
+    },
+    "relpath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^(?:(?:[^./\\\\:\\u0000-\\u001f\\u007f]|\\.[^./\\\\:\\u0000-\\u001f\\u007f]|\\.\\.[^/\\\\:\\u0000-\\u001f\\u007f])[^/\\\\:\\u0000-\\u001f\\u007f]*)(?:/(?:[^./\\\\:\\u0000-\\u001f\\u007f]|\\.[^./\\\\:\\u0000-\\u001f\\u007f]|\\.\\.[^/\\\\:\\u0000-\\u001f\\u007f])[^/\\\\:\\u0000-\\u001f\\u007f]*)*$",
+      "not": { "pattern": "[\\u0000-\\u001f\\u007f]" }
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$",
+      "not": { "pattern": "\\n" }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "not": { "pattern": "\\n" }
+    }
+  }
+}

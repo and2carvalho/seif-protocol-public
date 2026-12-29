@@ -1,0 +1,497 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/spec/seif.perception-reindex-outcomes.v1.schema.json",
+  "title": "SEIF perception vigilant_reindex_status candidate extension",
+  "$ref": "#/$defs/resolution_item",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^(?![\\s\\S]*\\n)(?!.*\\.\\.)[a-z][a-z0-9_.-]{0,63}$"
+    },
+    "date_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?![\\s\\S]*\\n)(?:(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29|[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8])))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?Z$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*\\n)sha256:[0-9a-f]{64}$"
+    },
+    "model_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "$comment": "Closed grammar. The tag is closed (latest | v<version> | <n>[bBmM]) and ASCII-only ([0-9], not \\d). Bare unprefixed numerics (no v prefix and no unit) are rejected because inet_aton-style parsers read them as IPv4 (embed:127 = 0.0.0.127). Consumers MUST NOT strip the v prefix before any host-like parse. Names start with a letter. '0x' is rejected anywhere. Secret stems are matched with optional separators and leet digits, anywhere in the value. Known credential prefixes are rejected. Scheme names are rejected in any path segment; the closed tag keeps scheme:tag opaque, so the scheme list is defense in depth. A run of 24+ hex characters is rejected anywhere. High-entropy tokens without a known prefix are not detectable by grammar (residual risk).",
+      "pattern": "^(?![\\s\\S]*\\n)(?!(?:[^/:]*/)*[^/:]*\\.[0-9][^/:]*\\.[0-9])(?![\\s\\S]*(?:[0-9a-f][-_/.:]?){24,})(?![\\s\\S]*0x)(?![\\s\\S]*(?:k[-_]*[e3][-_]*y|[t7][-_]*[o0][-_]*k[-_]*[e3][-_]*n|[s5][-_]*[e3][-_]*c[-_]*r[-_]*[e3][-_]*[t7]|p[-_]*[a4@][-_]*[s5][-_]*[s5]|p[-_]*w[-_]*d|b[-_]*[e3][-_]*[a4@][-_]*r[-_]*[e3][-_]*r|[a4@][-_]*u[-_]*[t7][-_]*h|c[-_]*r[-_]*[e3][-_]*d|localhost))(?![\\s\\S]*(?:^|[-_/:.])(?:sk|rk|pk|xai|npm|pypi|hf|whsec|xapp|glpat|github_pat|xox[baposre])[-_])(?![\\s\\S]*gh[pousr]_)(?![\\s\\S]*(?:^|/)(?:http|https|file|ftp|ftps|sftp|smb|ws|wss|grpc|ldap|ldaps|redis|postgres|mysql|mongodb|s3|urn|data|ssh|tcp|udp|smtp|gopher|javascript|mailto|git|rtsp|tel|magnet|about|sip|nntp|view-source|jdbc|tftp|imap|xmpp)(?:(?:[.+]|-[.+])[a-z0-9+.-]*)?(?::|/|$))[a-z](?:[a-z0-9_-]|\\.[0-9]){0,31}(?:/[a-z](?:[a-z0-9_-]|\\.[0-9]){0,31})?(?::(?:latest|v(?![0-9]+(?:\\.[0-9]+){3,}$)[0-9]+(?:\\.[0-9]+)*|[0-9]+(?:\\.[0-9]+)?[bBmM]))?$"
+    },
+    "effective_source": {
+      "enum": [
+        "daemon-probe",
+        "daemon-process",
+        "workspace-lease",
+        "room-member",
+        "session-registry",
+        "claim-record",
+        "graph-watch",
+        "task-pointer"
+      ]
+    },
+    "allowed_denial_reason": {
+      "enum": [
+        "NOT_ALLOWED",
+        "CAPABILITY_ABSENT",
+        "SCOPE_OTHER_WORKSPACE",
+        "SCOPE_OTHER_TASK",
+        "WORKSPACE_NOT_RESOLVED",
+        "INTERVAL_BELOW_FLOOR",
+        "INTERVAL_ABOVE_CEILING"
+      ]
+    },
+    "disabled_reason": {
+      "enum": [
+        "CAPABILITY_PAUSED",
+        "STOPPED_AT",
+        "STOPPED_TASK_ENDED",
+        "STOPPED_SESSION_ENDED",
+        "FAILURE_LIMIT_REACHED"
+      ]
+    },
+    "unknown_effective_reason": {
+      "enum": [
+        "NOT_ALLOWED",
+        "CAPABILITY_PAUSED",
+        "DAEMON_NOT_REACHABLE",
+        "NO_OBSERVATION",
+        "STOPPED_AT",
+        "STOPPED_TASK_ENDED",
+        "STOPPED_SESSION_ENDED",
+        "FAILURE_LIMIT_REACHED"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*\\n)[A-Z][A-Z0-9_]{1,63}$"
+    },
+    "leg_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "observed_at",
+        "age_seconds",
+        "model",
+        "embedding_digest",
+        "detail_code"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "noop",
+            "reindexed",
+            "skipped",
+            "error",
+            "deferred",
+            "dry_run",
+            null
+          ]
+        },
+        "observed_at": {
+          "anyOf": [
+            { "$ref": "#/$defs/date_time" },
+            { "type": "null" }
+          ]
+        },
+        "age_seconds": {
+          "anyOf": [
+            { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            { "type": "null" }
+          ]
+        },
+        "model": {
+          "anyOf": [
+            { "$ref": "#/$defs/model_name" },
+            { "type": "null" }
+          ]
+        },
+        "embedding_digest": {
+          "anyOf": [
+            { "$ref": "#/$defs/digest" },
+            { "type": "null" }
+          ]
+        },
+        "detail_code": {
+          "enum": [
+            "NO_DRIFT",
+            "REINDEXED",
+            "ENGINE_UNREACHABLE",
+            "NO_CREDENTIALS",
+            "NO_WORKSPACE_ID",
+            "EMBEDDER_UNAVAILABLE",
+            "EMBEDDER_ERROR",
+            "NO_OBSERVATION",
+            "DEFERRED_BY_LEASE",
+            "DRY_RUN"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "outcome": { "type": "null" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": {
+              "observed_at": { "type": "null" },
+              "age_seconds": { "type": "null" },
+              "model": { "type": "null" },
+              "embedding_digest": { "type": "null" },
+              "detail_code": { "const": "NO_OBSERVATION" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": ["noop", "reindexed", "skipped", "error", "deferred", "dry_run"]
+              }
+            },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": {
+              "observed_at": { "$ref": "#/$defs/date_time" },
+              "age_seconds": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+              "detail_code": { "not": { "const": "NO_OBSERVATION" } }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outcome": { "const": "noop" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": { "detail_code": { "const": "NO_DRIFT" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outcome": { "const": "reindexed" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": { "detail_code": { "const": "REINDEXED" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outcome": { "const": "deferred" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": { "detail_code": { "const": "DEFERRED_BY_LEASE" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outcome": { "const": "dry_run" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": { "detail_code": { "const": "DRY_RUN" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outcome": { "const": "error" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": { "detail_code": { "const": "EMBEDDER_ERROR" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "outcome": { "const": "skipped" } },
+            "required": ["outcome"]
+          },
+          "then": {
+            "properties": {
+              "detail_code": {
+                "enum": [
+                  "ENGINE_UNREACHABLE",
+                  "NO_CREDENTIALS",
+                  "NO_WORKSPACE_ID",
+                  "EMBEDDER_UNAVAILABLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "reindex_outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["memory", "context", "chunk"],
+      "properties": {
+        "memory": { "$ref": "#/$defs/leg_report" },
+        "context": { "$ref": "#/$defs/leg_report" },
+        "chunk": { "$ref": "#/$defs/leg_report" }
+      }
+    },
+    "effective_status": {
+      "type": "object",
+      "$comment": "Normative window rule, not expressible in JSON Schema 2020-12 (no cross-field comparison): when state is fresh, valid_until MUST be strictly later than observed_at. Conformance is checked by effective_window_ok() in tests/test_perception_reindex_outcomes.py; see spec/proposals/perception-reindex-outcomes.md rule 8.",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "source",
+        "observed_at",
+        "validity_from",
+        "valid_until",
+        "reason"
+      ],
+      "properties": {
+        "state": { "enum": ["fresh", "stale", "unknown"] },
+        "source": {
+          "anyOf": [
+            { "$ref": "#/$defs/effective_source" },
+            { "type": "null" }
+          ]
+        },
+        "observed_at": {
+          "anyOf": [
+            { "$ref": "#/$defs/date_time" },
+            { "type": "null" }
+          ]
+        },
+        "validity_from": {
+          "anyOf": [
+            { "enum": ["reader", "source", "profile"] },
+            { "type": "null" }
+          ]
+        },
+        "valid_until": {
+          "anyOf": [
+            { "$ref": "#/$defs/date_time" },
+            { "type": "null" }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            { "$ref": "#/$defs/unknown_effective_reason" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "state": { "enum": ["fresh", "stale"] } },
+            "required": ["state"]
+          },
+          "then": {
+            "properties": {
+              "source": { "$ref": "#/$defs/effective_source" },
+              "observed_at": { "$ref": "#/$defs/date_time" },
+              "validity_from": { "enum": ["reader", "source", "profile"] },
+              "valid_until": { "$ref": "#/$defs/date_time" },
+              "reason": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "state": { "const": "unknown" } },
+            "required": ["state"]
+          },
+          "then": {
+            "properties": {
+              "source": { "type": "null" },
+              "observed_at": { "type": "null" },
+              "validity_from": { "type": "null" },
+              "valid_until": { "type": "null" },
+              "reason": { "$ref": "#/$defs/unknown_effective_reason" }
+            }
+          }
+        }
+      ]
+    },
+    "resolution_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "signal", "allowed", "enabled", "reason", "effective"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "signal": { "const": "vigilant_reindex_status" },
+        "allowed": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "reason": {
+          "anyOf": [
+            { "$ref": "#/$defs/reason_code" },
+            { "type": "null" }
+          ]
+        },
+        "effective": { "$ref": "#/$defs/effective_status" },
+        "reindex_outcomes": { "$ref": "#/$defs/reindex_outcomes" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "allowed": { "const": false } },
+            "required": ["allowed"]
+          },
+          "then": {
+            "not": { "required": ["reindex_outcomes"] },
+            "properties": {
+              "enabled": { "const": false },
+              "reason": { "$ref": "#/$defs/allowed_denial_reason" },
+              "effective": {
+                "properties": {
+                  "state": { "const": "unknown" },
+                  "reason": { "const": "NOT_ALLOWED" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "allowed": { "const": true },
+              "enabled": { "const": false }
+            },
+            "required": ["allowed", "enabled"]
+          },
+          "then": {
+            "not": { "required": ["reindex_outcomes"] },
+            "properties": {
+              "reason": { "$ref": "#/$defs/disabled_reason" },
+              "effective": {
+                "properties": {
+                  "state": { "const": "unknown" }
+                }
+              }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "reason": { "const": "CAPABILITY_PAUSED" } } },
+                "then": { "properties": { "effective": { "properties": { "reason": { "enum": ["CAPABILITY_PAUSED", "DAEMON_NOT_REACHABLE", "NO_OBSERVATION"] } } } } }
+              },
+              {
+                "if": { "properties": { "reason": { "const": "STOPPED_AT" } } },
+                "then": { "properties": { "effective": { "properties": { "reason": { "enum": ["STOPPED_AT", "DAEMON_NOT_REACHABLE", "NO_OBSERVATION"] } } } } }
+              },
+              {
+                "if": { "properties": { "reason": { "const": "STOPPED_TASK_ENDED" } } },
+                "then": { "properties": { "effective": { "properties": { "reason": { "enum": ["STOPPED_TASK_ENDED", "DAEMON_NOT_REACHABLE", "NO_OBSERVATION"] } } } } }
+              },
+              {
+                "if": { "properties": { "reason": { "const": "STOPPED_SESSION_ENDED" } } },
+                "then": { "properties": { "effective": { "properties": { "reason": { "enum": ["STOPPED_SESSION_ENDED", "DAEMON_NOT_REACHABLE", "NO_OBSERVATION"] } } } } }
+              },
+              {
+                "if": { "properties": { "reason": { "const": "FAILURE_LIMIT_REACHED" } } },
+                "then": { "properties": { "effective": { "properties": { "reason": { "enum": ["FAILURE_LIMIT_REACHED", "DAEMON_NOT_REACHABLE", "NO_OBSERVATION"] } } } } }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "allowed": { "const": true },
+              "enabled": { "const": true }
+            },
+            "required": ["allowed", "enabled"]
+          },
+          "then": {
+            "properties": {
+              "reason": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "allowed": { "const": true },
+              "enabled": { "const": true },
+              "effective": {
+                "properties": { "state": { "const": "unknown" } },
+                "required": ["state"]
+              }
+            },
+            "required": ["allowed", "enabled", "effective"]
+          },
+          "then": {
+            "properties": {
+              "effective": {
+                "properties": {
+                  "reason": { "enum": ["DAEMON_NOT_REACHABLE", "NO_OBSERVATION"] }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective": {
+                "properties": { "reason": { "const": "NO_OBSERVATION" } },
+                "required": ["reason"]
+              }
+            },
+            "required": ["effective"]
+          },
+          "then": {
+            "not": { "required": ["reindex_outcomes"] },
+            "properties": {
+              "effective": {
+                "properties": { "state": { "const": "unknown" } }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "allowed": { "const": true },
+              "enabled": { "const": true },
+              "effective": {
+                "properties": { "state": { "enum": ["fresh", "stale"] } },
+                "required": ["state"]
+              }
+            },
+            "required": ["allowed", "enabled", "effective"]
+          },
+          "then": {
+            "required": ["reindex_outcomes"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effective": {
+                "properties": { "reason": { "const": "DAEMON_NOT_REACHABLE" } },
+                "required": ["reason"]
+              }
+            },
+            "required": ["effective"]
+          },
+          "then": {
+            "properties": {
+              "effective": {
+                "properties": { "state": { "const": "unknown" } }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

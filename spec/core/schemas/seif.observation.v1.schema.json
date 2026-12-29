@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/schemas/seif.observation.v1.schema.json",
+  "title": "SEIF Observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "source", "target", "method", "recorded_at", "knowledge", "freshness"],
+  "properties": {
+    "schema": { "const": "seif.observation.v1" },
+    "source": { "$ref": "https://seif.dev/schemas/seif.object-ref.v1.schema.json#/$defs/objectRef" },
+    "target": { "$ref": "https://seif.dev/schemas/seif.object-ref.v1.schema.json#/$defs/objectRef" },
+    "method": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "recorded_at": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "observed_at": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "knowledge": { "enum": ["declared", "effective", "observed", "unknown"] },
+    "freshness": { "$ref": "#/$defs/freshness" },
+    "value": {},
+    "value_digest": { "$ref": "#/$defs/digest" }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": { "enum": ["fresh", "stale", "unknown"] },
+        "valid_until": { "type": "string", "format": "date-time", "pattern": "Z$" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "enum": ["fresh", "stale"] } } },
+          "then": { "required": ["valid_until"] },
+          "else": { "not": { "required": ["valid_until"] } }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "knowledge": { "const": "unknown" } } },
+      "then": {
+        "properties": { "freshness": { "properties": { "state": { "const": "unknown" } } } },
+        "not": { "anyOf": [{ "required": ["value"] }, { "required": ["value_digest"] }, { "required": ["observed_at"] }] }
+      }
+    },
+    {
+      "if": { "properties": { "knowledge": { "const": "declared" } } },
+      "then": {
+        "required": ["value"],
+        "properties": { "freshness": { "properties": { "state": { "const": "unknown" } } } },
+        "not": { "required": ["observed_at"] }
+      }
+    },
+    {
+      "if": { "properties": { "knowledge": { "enum": ["effective", "observed"] } } },
+      "then": { "required": ["value", "observed_at"] }
+    }
+  ]
+}

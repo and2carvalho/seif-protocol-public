@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/schemas/seif.object-ref.v1.schema.json",
+  "title": "SEIF Object Reference v1",
+  "oneOf": [
+    { "$ref": "#/$defs/objectRef" },
+    { "$ref": "#/$defs/objectResolution" }
+  ],
+  "$defs": {
+    "nonEmptyText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]+$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": { "$ref": "#/$defs/nonEmptyText" },
+        "id": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "objectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "kind", "id", "scope"],
+      "properties": {
+        "schema": { "const": "seif.object-ref.v1" },
+        "kind": { "$ref": "#/$defs/nonEmptyText" },
+        "id": { "$ref": "#/$defs/nonEmptyText" },
+        "scope": { "$ref": "#/$defs/scope" },
+        "version": { "$ref": "#/$defs/nonEmptyText" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "resolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "version": { "$ref": "#/$defs/nonEmptyText" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "objectResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "ref", "status"],
+      "properties": {
+        "schema": { "const": "seif.object-resolution.v1" },
+        "ref": { "$ref": "#/$defs/objectRef" },
+        "status": { "enum": ["known", "unknown"] },
+        "resolved": { "$ref": "#/$defs/resolved" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "known" } } },
+          "then": { "required": ["resolved"] },
+          "else": { "not": { "required": ["resolved"] } }
+        }
+      ]
+    }
+  }
+}

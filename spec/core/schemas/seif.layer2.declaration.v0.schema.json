@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seif.dev/schemas/seif.layer2.declaration.v0.schema.json",
+  "title": "SEIF Layer 2 team, role and prompt declaration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "status", "source", "team", "roles", "prompts", "digest"],
+  "properties": {
+    "schema": {"const": "seif.layer2.declaration.v0"},
+    "status": {"const": "candidate"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["system", "revision"],
+      "properties": {
+        "system": {"type": "string", "minLength": 1, "maxLength": 100},
+        "revision": {"type": "string", "minLength": 1, "maxLength": 200}
+      }
+    },
+    "team": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "description"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string", "maxLength": 4000}
+      }
+    },
+    "roles": {
+      "type": "array", "minItems": 1, "maxItems": 256,
+      "items": {"$ref": "#/$defs/role"}
+    },
+    "prompts": {
+      "type": "array", "maxItems": 256,
+      "items": {"$ref": "#/$defs/prompt"}
+    },
+    "digest": {"$ref": "#/$defs/digest"}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,199}$"},
+    "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "skill": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version_digest", "production_label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version_digest": {"$ref": "#/$defs/digest"},
+        "production_label": {"const": "production"}
+      }
+    },
+    "prompt_ref": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "digest"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/digest"},
+        "digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "role": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "description", "prompt", "skills"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "description": {"type": "string", "maxLength": 4000},
+        "prompt": {"$ref": "#/$defs/prompt_ref"},
+        "skills": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/skill"}}
+      }
+    },
+    "prompt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "digest", "classification", "content"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "version": {"$ref": "#/$defs/digest"},
+        "digest": {"$ref": "#/$defs/digest"},
+        "classification": {"enum": ["PUBLIC", "INTERNAL"]},
+        "content": {"type": "string", "maxLength": 262144}
+      }
+    }
+  }
+}

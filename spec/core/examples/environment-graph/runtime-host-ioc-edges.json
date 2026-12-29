@@ -1,0 +1,29 @@
+[
+  {
+    "from": {"kind": "nexus", "id": "host"},
+    "to": {"kind": "runtime-host", "id": "docker/ns_01/runtime_01"},
+    "relation": "contains",
+    "containment": true,
+    "origin": "docker inspect",
+    "basis": "observed",
+    "epistemic": "OBSERVED"
+  },
+  {
+    "from": {"kind": "runtime-host", "id": "docker/ns_01/runtime_01"},
+    "to": {"kind": "workspace", "id": "ws_ioc_simulation"},
+    "relation": "contains",
+    "containment": true,
+    "origin": "docker inspect",
+    "basis": "observed",
+    "epistemic": "OBSERVED"
+  },
+  {
+    "from": {"kind": "runtime-host", "id": "docker/ns_01/runtime_01"},
+    "to": {"kind": "workspace", "id": "ws_ioc_simulation"},
+    "relation": "runs",
+    "containment": false,
+    "origin": "docker inspect",
+    "basis": "observed",
+    "epistemic": "OBSERVED"
+  }
+]

@@ -1,0 +1,40 @@
+{
+  "digest": "sha256:707469fb46d9729aedbde27a816ef34c8cadbdb408b354e3f3b1e6923d594de8",
+  "prompts": [
+    {
+      "classification": "INTERNAL",
+      "content": "Work carefully and use only governed skills.",
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "id": "editor-system",
+      "version": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "roles": [
+    {
+      "description": "Reviews framework changes",
+      "id": "editor",
+      "prompt": {
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "id": "editor-system",
+        "version": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "skills": [
+        {
+          "id": "seif-review",
+          "production_label": "production",
+          "version_digest": "sha256:be60b15c35233295145bd2f9759841d94577231b2cc0c262fbb89c480290297a"
+        }
+      ]
+    }
+  ],
+  "schema": "seif.layer2.declaration.v0",
+  "source": {
+    "revision": "a1b2c3d",
+    "system": "langchain-seif"
+  },
+  "status": "candidate",
+  "team": {
+    "description": "Editor role declarations",
+    "id": "editor-team"
+  }
+}
